@@ -2,6 +2,7 @@ import env from '#start/env'
 import ky, { type KyInstance } from 'ky'
 
 /**
+ * Structure d'un film renvoyé par l'API TMDB.
  * https://developer.themoviedb.org/reference/movie-popular-list
  */
 export interface TmdbMovie {
@@ -22,6 +23,7 @@ export class TmdbService {
   #client: KyInstance
 
   constructor() {
+    // Création du client HTTP ky configuré avec l'URL TMDB et le token d'accès
     this.#client = ky.create({
       prefix: env.get('TMDB_BASE_URL'),
       headers: {
@@ -40,6 +42,27 @@ export class TmdbService {
       .json<{ results: TmdbMovie[] }>()
 
     return response.results
+  }
+
+  /**
+   * Récupère le détail d'un film à partir de son ID TMDB (endpoint movie/{id}).
+   * Retourne null si le film n'existe plus chez TMDB (404).
+   */
+  async details(tmdbId: number) {
+    const response = await this.#client.get(`movie/${tmdbId}`, {
+      searchParams: { language: 'fr-FR' },
+      throwHttpErrors: false,
+    })
+
+    if (response.status === 404) {
+      return null
+    }
+
+    if (!response.ok) {
+      throw new Error(`Erreur TMDB (${response.status}) pour le film ${tmdbId}`)
+    }
+
+    return response.json<TmdbMovie>()
   }
 }
 
