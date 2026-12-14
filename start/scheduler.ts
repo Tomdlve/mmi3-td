@@ -1,3 +1,4 @@
+import ImportUpcomingMoviesJob from '#jobs/import_upcoming_movies_job'
 import SyncAllMoviesJob from '#jobs/sync_all_movies_job'
 
 /**
@@ -6,9 +7,15 @@ import SyncAllMoviesJob from '#jobs/sync_all_movies_job'
  * (déclaré dans adonisrc.ts sous "preloads").
  */
 
-// Synchronisation complète du catalogue chaque nuit à 3h00 (heure de Paris).
-// L'identifiant fixe (.id) garantit l'idempotence : si on redémarre le serveur,
-// la planification existante est mise à jour au lieu d'être dupliquée.
+// 1. Import des prochaines sorties chaque nuit à 2h30 (avant la synchro de 3h00)
+await ImportUpcomingMoviesJob.schedule({})
+  .id('import-upcoming-movies-nightly')
+  .cron('30 2 * * *')
+  .timezone('Europe/Paris')
+  .run()
+
+// 2. Synchronisation complète du catalogue chaque nuit à 3h00 (heure de Paris)
+// L'identifiant fixe (.id) évite tout doublon au redémarrage du serveur.
 await SyncAllMoviesJob.schedule({})
   .id('sync-all-movies-nightly')
   .cron('0 3 * * *')

@@ -45,6 +45,16 @@ export class TmdbService {
   }
 
   /**
+   * Récupère une page des prochaines sorties en salle en France (région FR).
+   * https://developer.themoviedb.org/reference/movie-upcoming-list
+   */
+  async upcoming(page: number = 1) {
+    return this.#client
+      .get('movie/upcoming', { searchParams: { page, language: 'fr-FR', region: 'FR' } })
+      .json<{ results: TmdbMovie[]; total_pages: number }>()
+  }
+
+  /**
    * Récupère le détail d'un film à partir de son ID TMDB (endpoint movie/{id}).
    * Retourne null si le film n'existe plus chez TMDB (404).
    */
