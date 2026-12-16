@@ -1,6 +1,6 @@
 # Ciné-Club - TP AdonisJS
 
-README pour le TP (étapes 1 à 7). J'explique ce que j'ai fait, ce que j'ai compris et les problèmes que j'ai pu avoir et une clarification sur l'utilisation de l'IA dans le projet
+README pour le TP (étapes 1 à 8). J'explique ce que j'ai fait, ce que j'ai compris et les problèmes que j'ai pu avoir et une clarification sur l'utilisation de l'IA dans le projet
 
 ## Lancer le projet
 
@@ -102,6 +102,16 @@ Les commandes qui ont été créés  :
 - Pour l'aide avec l'IA, pas grand-chose à changer sur cette étape, `Intl.DateTimeFormat` évite d'installer un paquet en plus donc j'ai gardé ça.
 - J'ai lancé `npm run dev` (ça a bien regénéré les fichiers `@generated/data`), regardé le rendu sur `http://localhost:3333` et lancé `npm run typecheck`.
 
+
+### suivre un film à venir et mail de confirmation
+- installer`@adonisjs/mail` en SMTP, créer une table pour relier un utilisateur et un film suivi, ajouter les routes et le bouton sur la fiche film, et envoyer un mail de confirmation en passant par la file `mails` pour ne pas bloquer la requête HTTP.
+- `database/migrations/..._create_movie_follows_table.ts` et `app/models/movie_follow.ts`, table `movie_follows` avec `user_id` et `movie_id`.
+- `app/models/movie.ts` et `app/transformers/movie_transformer.ts`, on met un getter `isUpcoming` écrit à un seul endroit, utilisé par le contrôleur et envoyé à la vue.
+- `app/mails/movie_follow_confirmation_notification.ts` et `app/jobs/send_follow_confirmation_job.ts`, e-mail de confirmation envoyé en arrière-plan sur la file `mails`.
+- `app/controllers/movie_follows_controller.ts` et `start/routes.ts` `POST` et `DELETE` sur `movies/:id/follow` avec un middleware, et refus côté serveur si le film est déjà sorti.
+- `app/controllers/movies_controller.ts` et `inertia/pages/movies/show.tsx` permet d'afficher " M'avertir à la sortie " ou " Ne plus suivre " uniquement si l'utilisateur est connecté et que le film est à venir.
+- Avec l'IA, j'ai d'abord demandé comment tester l'envoi de mail avec MailDev avant de tout relier avec le site, on a fait un test rapide dans `node ace repl` pour être sûr que le SMTP marchait bien.
+- J'ai vérifié en lançant MailDev (`npx maildev`), `npm run dev` et `node ace queue:work --queue=tmdb,mails` : connecté sur un film à venir le bouton passe bien à " Ne plus suivre " et le mail arrive dans MailDev, et même en coupant MailDev le clic ne fait pas planter la page, le mail sera juste envoyé au prochain démarrage de maildev
 
 
 ## Mon `AGENTS.md`

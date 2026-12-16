@@ -1,10 +1,13 @@
 import { type Data } from '@generated/data'
 import { type InertiaProps } from '~/types'
-import { Link } from '@adonisjs/inertia/react'
+import { Form, Link } from '@adonisjs/inertia/react'
 
-type PageProps = InertiaProps<{ movie: Data.Movie }>
+type PageProps = InertiaProps<{
+  movie: Data.Movie
+  isFollowing: boolean
+}>
 
-export default function MovieShow({ movie }: PageProps) {
+export default function MovieShow({ movie, isFollowing, user }: PageProps) {
   return (
     <article className="movie-detail">
       {movie.backdropUrl && (
@@ -33,6 +36,25 @@ export default function MovieShow({ movie }: PageProps) {
             </li>
             {movie.originalLanguage && <li>{movie.originalLanguage.toUpperCase()}</li>}
           </ul>
+
+          {/* Bouton visible uniquement si l'utilisateur est connecté et que le film n'est pas encore sorti */}
+          {user && movie.isUpcoming && (
+            <div style={{ marginBottom: '1rem' }}>
+              {isFollowing ? (
+                <Form route="movies.unfollow" routeParams={{ id: movie.id }}>
+                  <button type="submit" className="button">
+                    Ne plus suivre
+                  </button>
+                </Form>
+              ) : (
+                <Form route="movies.follow" routeParams={{ id: movie.id }}>
+                  <button type="submit" className="button">
+                    M&apos;avertir à la sortie
+                  </button>
+                </Form>
+              )}
+            </div>
+          )}
 
           <p className="overview">{movie.overview || 'Aucun synopsis disponible.'}</p>
         </div>
